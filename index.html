@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لعبة الفاصلة المنقوطة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Tajawal', sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .bounce {
+      animation: bounce 0.6s ease;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .shake {
+      animation: shake 0.5s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    /* تحسينات للأجهزة المختلفة */
+    @media (max-width: 640px) {
+      .game-container {
+        padding: 1rem;
+      }
+      .game-card {
+        padding: 1.5rem;
+      }
+      .emoji-large {
+        font-size: 3rem;
+      }
+      .emoji-xlarge {
+        font-size: 4rem;
+      }
+    }
+    
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .game-container {
+        padding: 2rem;
+      }
+      .game-card {
+        padding: 2rem;
+      }
+      .emoji-large {
+        font-size: 4rem;
+      }
+      .emoji-xlarge {
+        font-size: 5rem;
+      }
+    }
+    
+    @media (min-width: 1025px) {
+      .game-container {
+        padding: 2.5rem;
+      }
+      .game-card {
+        padding: 2.5rem;
+      }
+      .emoji-large {
+        font-size: 4.5rem;
+      }
+      .emoji-xlarge {
+        font-size: 6rem;
+      }
+    }
+  </style>
+</head>
+<body class="h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+  <div id="app" class="w-full h-full overflow-auto flex flex-col"></div>
+  
+  <script>
+    let currentScreen = 'menu';
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questions = [
+      {
+        text: "الجو بارد جداً ___ لذلك ارتديت معطفي الثقيل",
+        answer: "correct",
+        explanation: "صحيح! الجملة الثانية سبب للأولى، و'لذلك' تدل على التعليل"
+      },
+      {
+        text: "ذهبت إلى السوق ___ واشتريت الفواكه",
+        answer: "wrong",
+        explanation: "خطأ! 'الواو' هنا للعطف وليست للتعليل، والجملة الثانية ليست سبباً للأولى"
+      },
+      {
+        text: "أحب القراءة ___ لأنها تثري العقل",
+        answer: "correct",
+        explanation: "صحيح! 'لأن' من أدوات التعليل، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "درست بجد ___ كي أحقق النجاح",
+        answer: "correct",
+        explanation: "صحيح! 'كي' من أدوات التعليل، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "الشمس مشرقة ___ والسماء صافية",
+        answer: "wrong",
+        explanation: "خطأ! الجملتان متساويتان في الأهمية، و'الواو' هنا للعطف لا للتعليل"
+      },
+      {
+        text: "أستيقظ مبكراً ___ حتى أبدأ يومي بنشاط",
+        answer: "correct",
+        explanation: "صحيح! 'حتى' من أدوات التعليل، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "أتعلم اللغات ___ من أجل التواصل مع الآخرين",
+        answer: "correct",
+        explanation: "صحيح! 'من أجل' من أدوات التعليل، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "زرت المكتبة ___ ثم عدت إلى المنزل",
+        answer: "wrong",
+        explanation: "خطأ! 'ثم' حرف عطف للترتيب والتراخي، وليست للتعليل"
+      },
+      {
+        text: "أشرب الماء كثيراً ___ لـ أحافظ على صحتي",
+        answer: "correct",
+        explanation: "صحيح! اللام 'لـ' من أدوات التعليل، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "الطالب مجتهد ___ فـ نجح في الامتحان",
+        answer: "correct",
+        explanation: "صحيح! 'الفاء' هنا للسببية، والجملة الثانية نتيجة للأولى"
+      },
+      {
+        text: "أكلت التفاحة ___ ثم شربت العصير",
+        answer: "wrong",
+        explanation: "خطأ! 'ثم' للترتيب الزمني وليست للتعليل"
+      },
+      {
+        text: "أحضر الأطفال ___ أو نذهب بدونهم",
+        answer: "wrong",
+        explanation: "خطأ! 'أو' حرف عطف للتخيير وليست للتعليل"
+      },
+      {
+        text: "أمارس الرياضة يومياً ___ لكي أبقى بصحة جيدة",
+        answer: "correct",
+        explanation: "صحيح! 'لكي' من أدوات التعليل، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "السماء ملبدة بالغيوم ___ لعل المطر ينزل قريباً",
+        answer: "wrong",
+        explanation: "خطأ! 'لعل' للترجي وليست للتعليل"
+      },
+      {
+        text: "أذاكر دروسي باهتمام ___ إذ أن النجاح هدفي",
+        answer: "correct",
+        explanation: "صحيح! 'إذ' هنا للتعليل، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "ركضت بسرعة ___ لأنني تأخرت على الموعد",
+        answer: "correct",
+        explanation: "صحيح! 'لأن' من أدوات التعليل الشائعة، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "قرأت الكتاب ___ ثم كتبت ملخصاً عنه",
+        answer: "wrong",
+        explanation: "خطأ! 'ثم' للترتيب الزمني مع التراخي، وليست للتعليل"
+      },
+      {
+        text: "أحترم الكبير ___ لـ ينال احترام الآخرين",
+        answer: "correct",
+        explanation: "صحيح! اللام 'لـ' للتعليل، فنضع قبلها الفاصلة المنقوطة"
+      },
+      {
+        text: "الورد جميل ___ والرائحة عطرة",
+        answer: "wrong",
+        explanation: "خطأ! 'الواو' هنا للعطف بين جملتين متساويتين، وليست للتعليل"
+      },
+      {
+        text: "أدخر من مصروفي ___ حتى أشتري ما أحتاجه",
+        answer: "correct",
+        explanation: "صحيح! 'حتى' من أدوات التعليل، فنضع قبلها الفاصلة المنقوطة"
+      }
+    ];
+
+    function renderApp() {
+      const app = document.getElementById('app');
+      
+      if (currentScreen === 'menu') {
+        app.innerHTML = `
+          <div class="flex-1 flex items-center justify-center game-container">
+            <div class="max-w-3xl w-full">
+              <div class="bg-slate-800 rounded-3xl shadow-2xl game-card fade-in">
+                <div class="text-center mb-6 md:mb-8">
+                  <div class="emoji-xlarge mb-4">؛</div>
+                  <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-100 mb-2 md:mb-3">
+                    لعبة الفاصلة المنقوطة
+                  </h1>
+                  <p class="text-base md:text-lg text-slate-300">تعلم قواعد الفاصلة المنقوطة بطريقة ممتعة</p>
+                </div>
+                
+                <div class="bg-slate-700/50 rounded-2xl p-4 md:p-6 mb-6 md:mb-8">
+                  <h2 class="text-xl md:text-2xl font-bold text-emerald-400 mb-4">كيف تلعب؟</h2>
+                  <ul class="space-y-2 md:space-y-3 text-sm md:text-base text-slate-200">
+                    <li class="flex items-start">
+                      <span class="ml-2 text-emerald-400 font-bold">✓</span>
+                      <span>اقرأ الجملة بعناية</span>
+                    </li>
+                    <li class="flex items-start">
+                      <span class="ml-2 text-emerald-400 font-bold">✓</span>
+                      <span>قرر: هل يجب وضع الفاصلة المنقوطة (؛) أم لا؟</span>
+                    </li>
+                    <li class="flex items-start">
+                      <span class="ml-2 text-emerald-400 font-bold">✓</span>
+                      <span>تذكر: توضع الفاصلة المنقوطة عندما تكون الجملة الثانية سبباً للأولى</span>
+                    </li>
+                    <li class="flex items-start">
+                      <span class="ml-2 text-emerald-400 font-bold">✓</span>
+                      <span>أو قبل كلمات التعليل: لـ، لأن، كي، حتى، من أجل، لكي، إذ</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <button 
+                  onclick="startGame()" 
+                  class="w-full py-3 md:py-4 rounded-xl font-bold text-base md:text-lg text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
+                >
+                  ابدأ اللعبة
+                </button>
+              </div>
+            </div>
+          </div>
+          ${renderFooter()}
+        `;
+      } else if (currentScreen === 'game') {
+        const question = questions[currentQuestionIndex];
+        const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+        
+        app.innerHTML = `
+          <div class="flex-1 flex items-center justify-center game-container">
+            <div class="max-w-3xl w-full">
+              <div class="bg-slate-800 rounded-3xl shadow-2xl game-card fade-in">
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mb-4 md:mb-6">
+                  <div class="text-sm md:text-base font-bold text-slate-200">
+                    السؤال ${currentQuestionIndex + 1} من ${questions.length}
+                  </div>
+                  <div class="text-lg md:text-xl font-bold text-emerald-400">
+                    النقاط: ${score}
+                  </div>
+                </div>
+
+                <div class="w-full rounded-full h-2 md:h-3 mb-6 md:mb-8 bg-slate-700">
+                  <div class="h-2 md:h-3 rounded-full transition-all duration-500 bg-gradient-to-r from-emerald-500 to-emerald-600" style="width: ${progress}%"></div>
+                </div>
+
+                <div class="bg-slate-700/50 rounded-2xl p-4 md:p-8 mb-6 md:mb-8 text-center">
+                  <p class="text-lg md:text-xl lg:text-2xl text-slate-100 leading-relaxed">
+                    ${question.text}
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+                  <button 
+                    onclick="checkAnswer('correct')" 
+                    class="py-4 md:py-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
+                  >
+                    <div class="text-2xl md:text-3xl mb-2">✓</div>
+                    <div class="text-sm md:text-base">نعم، توضع (؛)</div>
+                  </button>
+                  <button 
+                    onclick="checkAnswer('wrong')" 
+                    class="py-4 md:py-6 rounded-xl font-bold text-white bg-gradient-to-r from-blue-500 to-blue-600 shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
+                  >
+                    <div class="text-2xl md:text-3xl mb-2">✗</div>
+                    <div class="text-sm md:text-base">لا، لا توضع</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${renderFooter()}
+        `;
+      } else if (currentScreen === 'feedback') {
+        const question = questions[currentQuestionIndex];
+        const isCorrect = question.answer === window.lastAnswer;
+        
+        app.innerHTML = `
+          <div class="flex-1 flex items-center justify-center game-container">
+            <div class="max-w-3xl w-full">
+              <div class="bg-slate-800 rounded-3xl shadow-2xl game-card fade-in">
+                <div class="text-center mb-6">
+                  <div class="emoji-xlarge mb-4 ${isCorrect ? 'bounce' : 'shake'}">
+                    ${isCorrect ? '🎉' : '😕'}
+                  </div>
+                  <h2 class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-100 mb-2">
+                    ${isCorrect ? 'ممتاز!' : 'حاول مرة أخرى'}
+                  </h2>
+                </div>
+
+                <div class="bg-slate-700/50 rounded-2xl p-4 md:p-6 mb-6">
+                  <p class="text-sm md:text-base text-slate-200 mb-4 leading-relaxed">
+                    ${question.explanation}
+                  </p>
+                  <p class="text-base md:text-lg lg:text-xl font-bold text-emerald-400">
+                    ${question.answer === 'correct' ? question.text.replace('___', ' ؛ ') : question.text.replace('___', ' ')}
+                  </p>
+                </div>
+
+                <button 
+                  onclick="nextQuestion()" 
+                  class="w-full py-3 md:py-4 rounded-xl font-bold text-base md:text-lg text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
+                >
+                  ${currentQuestionIndex < questions.length - 1 ? 'السؤال التالي' : 'عرض النتيجة'}
+                </button>
+              </div>
+            </div>
+          </div>
+          ${renderFooter()}
+        `;
+      } else if (currentScreen === 'result') {
+        const percentage = Math.round((score / questions.length) * 100);
+        let emoji = '🌟';
+        let message = 'أداء رائع!';
+        
+        if (percentage === 100) {
+          emoji = '🏆';
+          message = 'مثالي! أنت بطل الفاصلة المنقوطة!';
+        } else if (percentage >= 75) {
+          emoji = '⭐';
+          message = 'ممتاز جداً!';
+        } else if (percentage >= 50) {
+          emoji = '👍';
+          message = 'جيد! واصل التدريب';
+        } else {
+          emoji = '📚';
+          message = 'راجع القواعد وحاول مرة أخرى';
+        }
+        
+        app.innerHTML = `
+          <div class="flex-1 flex items-center justify-center game-container">
+            <div class="max-w-3xl w-full">
+              <div class="bg-slate-800 rounded-3xl shadow-2xl game-card fade-in">
+                <div class="text-center mb-6 md:mb-8">
+                  <div class="emoji-xlarge mb-4 bounce">${emoji}</div>
+                  <h2 class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-100 mb-3">${message}</h2>
+                  <p class="text-xl md:text-2xl lg:text-3xl font-bold text-emerald-400 mb-2">
+                    حصلت على ${score} من ${questions.length}
+                  </p>
+                  <p class="text-base md:text-lg text-slate-300">
+                    نسبة النجاح: ${percentage}%
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+                  <button 
+                    onclick="restartGame()" 
+                    class="py-3 md:py-4 rounded-xl font-bold text-base md:text-lg text-white bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
+                  >
+                    العب مرة أخرى
+                  </button>
+                  <button 
+                    onclick="backToMenu()" 
+                    class="py-3 md:py-4 rounded-xl font-bold text-base md:text-lg text-white bg-gradient-to-r from-slate-600 to-slate-700 shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200"
+                  >
+                    القائمة الرئيسية
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${renderFooter()}
+        `;
+      }
+    }
+
+    function renderFooter() {
+      return `
+        <footer class="bg-slate-800/50 backdrop-blur-sm border-t border-slate-700 py-4 md:py-6 mt-auto">
+          <div class="container mx-auto px-4 text-center">
+            <div class="space-y-1 md:space-y-2">
+              <p class="text-sm md:text-base text-emerald-400 font-bold">
+                إعداد الأستاذ خليل البلوشي
+              </p>
+              <p class="text-xs md:text-sm text-slate-300">
+                مدرسة سعد بن معاذ للتعليم الأساسي
+              </p>
+            </div>
+          </div>
+        </footer>
+      `;
+    }
+
+    function startGame() {
+      currentScreen = 'game';
+      currentQuestionIndex = 0;
+      score = 0;
+      renderApp();
+    }
+
+    function checkAnswer(answer) {
+      const question = questions[currentQuestionIndex];
+      window.lastAnswer = answer;
+      
+      if (answer === question.answer) {
+        score++;
+      }
+      
+      currentScreen = 'feedback';
+      renderApp();
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      
+      if (currentQuestionIndex >= questions.length) {
+        currentScreen = 'result';
+      } else {
+        currentScreen = 'game';
+      }
+      
+      renderApp();
+    }
+
+    function restartGame() {
+      currentScreen = 'game';
+      currentQuestionIndex = 0;
+      score = 0;
+      renderApp();
+    }
+
+    function backToMenu() {
+      currentScreen = 'menu';
+      renderApp();
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
